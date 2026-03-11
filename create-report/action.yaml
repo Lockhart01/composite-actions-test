@@ -17,17 +17,16 @@ runs:
   steps:
       - name: setup Python
         uses: actions/setup-python@v4
-        shell: bash
         with:
           python-version: '3.12'
+        shell: bash
 
       - name: install dependencies
-        shell: bash
         run: |
           pip install pandas openpyxl
+        shell: bash
           
       - name: Convert json to excel
-        shell: python
         run: |
           import pandas as pd
           import json
@@ -55,3 +54,4 @@ runs:
           df.to_excel(output_file, index=False)
           
           print(f"Successfully converted {len(df)} vulnerabilities to {output_file}")
+        shell: python
