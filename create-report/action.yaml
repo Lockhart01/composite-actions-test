@@ -1,0 +1,57 @@
+name: Convert trivy Vulnerability Report to excel
+description: "This action generates an excel report based on the provided scan results."
+
+inputs:
+  input_file:
+    description: "The filename of the vulnerability scan in JSON format to convert"
+    required: true
+    default: "scan_results.json"
+
+  output_file:
+    description: "The name of the report Excel file to generate."
+    required: true
+    default: "vulnerability_report.xlsx"
+
+runs:
+  using: "composite"
+  steps:
+      - name: setup Python
+        uses: actions/setup-python@v4
+        shell: bash
+        with:
+          python-version: '3.12'
+
+      - name: install dependencies
+        shell: bash
+        run: |
+          pip install pandas openpyxl
+          
+      - name: Convert json to excel
+        shell: python
+        run: |
+          import pandas as pd
+          import json
+          with open("${{ github.events.inputs.input_file }}", 'r') as file:
+            data = json.load(file)
+          vulnerabilities = []
+          if 'Results' in data:
+              for result in data['Results']:
+                  target = result.get('Target', 'Unknown')
+                  if 'Vulnerabilities' in result:
+                      for vuln in result['Vulnerabilities']:
+                          vuln_data = {
+                              'Target': target,
+                              'VulnerabilityID': vuln.get('VulnerabilityID'),
+                              'PkgName': vuln.get('PkgName'),
+                              'InstalledVersion': vuln.get('InstalledVersion'),
+                              'FixedVersion': vuln.get('FixedVersion'),
+                              'Severity': vuln.get('Severity'),
+                              'Title': vuln.get('Title')
+                          }
+                          vulnerabilities.append(vuln_data)
+            
+          df = pd.DataFrame(vulnerabilities)
+          output_file = "${{ github.events.inputs.output_file }}"
+          df.to_excel(output_file, index=False)
+          
+          print(f"Successfully converted {len(df)} vulnerabilities to {output_file}")
