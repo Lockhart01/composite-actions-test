@@ -29,7 +29,7 @@ runs:
         run: |
           import pandas as pd
           import json
-          with open("${{ github.events.inputs.input_file }}", 'r') as file:
+          with open("${{ inputs.input_file }}", 'r') as file:
             data = json.load(file)
           vulnerabilities = []
           if 'Results' in data:
@@ -49,7 +49,7 @@ runs:
                           vulnerabilities.append(vuln_data)
             
           df = pd.DataFrame(vulnerabilities)
-          output_file = "${{ github.events.inputs.output_file }}"
+          output_file = "${{ inputs.output_file }}"
           df.to_excel(output_file, index=False)
           
           print(f"Successfully converted {len(df)} vulnerabilities to {output_file}")
